@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>¡Feliz Navidad, Carlanga! · Sorpresa F1 Brasil</title>
+  <!-- Google Fonts con fallbacks seguros del sistema -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-mid: #0e172a;
+      --f1-red: #e10600;
+      --f1-red-glow: rgba(225, 6, 0, 0.55);
+      --gold: #f5c86b;
+      --gold-deep: #d49b35;
+      --br-green: #009c3b;
+      --br-yellow: #ffdf00;
+      --br-blue: #002776;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Bebas Neue', 'Impact', 'Arial Narrow', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #16223d 0%, var(--bg-mid) 45%, var(--bg-dark) 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      position: relative;
+    }
+
+    /* Canvas de nieve y confeti */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Luces navideñas superiores */
+    .fairy-lights {
+      position: fixed;
+      top: -6px;
+      left: 0;
+      width: 100%;
+      height: 36px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 15;
+      border-top: 2px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .bulb {
+      width: 8px;
+      height: 12px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      margin-top: 4px;
+      opacity: 0.85;
+      animation: twinkle 2.4s infinite ease-in-out alternate;
+    }
+
+    .bulb:nth-child(4n+1) { background: #ffd166; box-shadow: 0 0 12px 3px rgba(255, 209, 102, 0.65); animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ff595e; box-shadow: 0 0 12px 3px rgba(255, 89, 94, 0.6); animation-delay: 0.6s; }
+    .bulb:nth-child(4n+3) { background: #fff3c4; box-shadow: 0 0 10px 3px rgba(255, 243, 196, 0.55); animation-delay: 1.2s; }
+    .bulb:nth-child(4n+4) { background: #4ade80; box-shadow: 0 0 12px 3px rgba(74, 222, 128, 0.5); animation-delay: 1.8s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.35; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.12); }
+    }
+
+    /* Barra superior: Semáforo de progreso F1 + Botón de sonido */
+    .top-bar {
+      position: fixed;
+      top: 22px;
+      left: 0;
+      right: 0;
+      padding: 0 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .f1-progress {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(7, 11, 20, 0.6);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .light-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      transition: all 0.4s ease;
+    }
+
+    .light-dot.active {
+      background: var(--f1-red);
+      box-shadow: 0 0 10px var(--f1-red), 0 0 4px #fff;
+      transform: scale(1.2);
+    }
+
+    .light-dot.done {
+      background: var(--gold);
+      box-shadow: 0 0 6px rgba(245, 200, 107, 0.7);
+    }
+
+    .light-dot.br-final {
+      background: var(--br-green);
+      box-shadow: 0 0 10px #22c55e;
+      transform: scale(1.25);
+    }
+
+    .sound-btn {
+      pointer-events: auto;
+      background: rgba(7, 11, 20, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(245, 200, 107, 0.35);
+      color: var(--gold);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Escenario principal */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: 76px 22px 42px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(20px) scale(0.97);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .scene.exit-up {
+      opacity: 0;
+      transform: translateY(-28px) scale(0.95);
+    }
+
+    /* Tipografías y badges */
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+      text-shadow: 0 0 12px rgba(245, 200, 107, 0.35);
+    }
+
+    .title-xl {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 11vw, 4.6rem);
+      line-height: 0.98;
+      letter-spacing: 0.03em;
+      color: #fff;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+      margin-bottom: 12px;
+    }
+
+    .title-gold {
+      background: linear-gradient(135deg, #fff5d6 0%, var(--gold) 50%, #e09f3e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 16px rgba(245, 200, 107, 0.25));
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 3.8vw, 1.2rem);
+      color: #cbd5e1;
+      max-width: 380px;
+      line-height: 1.5;
+      font-weight: 400;
+    }
+
+    /* Indicador pulsante inferior */
+    .tap-hint {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(245, 200, 107, 0.4);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      animation: pulseHint 2.1s infinite ease-in-out;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .tap-hint.hidden-hint {
+      opacity: 0;
+      pointer-events: none;
+      animation: none;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 0 rgba(245, 200, 107, 0.35); }
+      50% { transform: translateX(-50%) scale(1.04); box-shadow: 0 0 0 10px rgba(245, 200, 107, 0); }
+    }
+
+    /* ================= ESCENA 1: REGALO ================= */
+    .gift-wrap {
+      width: 170px;
+      height: 170px;
+      margin-bottom: 24px;
+      filter: drop-shadow(0 18px 30px rgba(225, 6, 0, 0.3));
+      animation: giftWobble 2.8s infinite ease-in-out;
+    }
+
+    @keyframes giftWobble {
+      0%, 60%, 100% { transform: rotate(0deg) translateY(0); }
+      68% { transform: rotate(-5deg) translateY(-6px); }
+      76% { transform: rotate(5deg) translateY(-6px); }
+      84% { transform: rotate(-3deg) translateY(-2px); }
+      92% { transform: rotate(2deg) translateY(0); }
+    }
+
+    /* ================= ESCENA 2 & 3: TICKET F1 ================= */
+    .ticket-stage {
+      perspective: 1200px;
+      width: 100%;
+      max-width: 390px;
+      margin: 8px 0 26px;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+    }
+
+    .ticket-stage.pushed-back {
+      transform: scale(0.76) translateY(-48px) rotateX(18deg) rotateZ(-5deg);
+      opacity: 0.45;
+      filter: blur(1px);
+    }
+
+    .f1-ticket {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1b1f2e 0%, #101420 60%, #2a0a0c 100%);
+      border: 1.5px solid rgba(245, 200, 107, 0.45);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(225, 6, 0, 0.25);
+      text-align: left;
+    }
+
+    /* Brillo holográfico */
+    .f1-ticket::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.16) 45%, rgba(245, 200, 107, 0.2) 50%, transparent 70%);
+      transform: translateX(-100%);
+      animation: shimmer 3.8s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-110%); }
+      55%, 100% { transform: translateX(110%); }
+    }
+
+    .checkered-strip {
+      height: 12px;
+      width: 100%;
+      background-image:
+        linear-gradient(45deg, #fff 25%, transparent 25%),
+        linear-gradient(-45deg, #fff 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #fff 75%),
+        linear-gradient(-45deg, transparent 75%, #fff 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+      background-color: #111827;
+      opacity: 0.9;
+    }
+
+    .ticket-body {
+      padding: 20px 20px 18px;
+      position: relative;
+    }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .f1-badge {
+      background: var(--f1-red);
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .stamp-owned {
+      border: 2px solid #22c55e;
+      color: #4ade80;
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      padding: 4px 9px;
+      border-radius: 6px;
+      transform: rotate(-6deg);
+      background: rgba(34, 197, 94, 0.12);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.25);
+    }
+
+    .ticket-event {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+
+    .ticket-sub {
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .ticket-meta {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.2);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .meta-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .meta-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    /* Escena 3 texto superpuesto */
+    .suspense-copy {
+      margin-top: -12px;
+      max-width: 390px;
+    }
+
+    .suspense-big {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 10.5vw, 3.8rem);
+      line-height: 0.98;
+      letter-spacing: 0.03em;
+      margin-bottom: 12px;
+    }
+
+    /* ================= ESCENA 4: TRANSFORMACIÓN F1 -> AVIÓN ================= */
+    .transform-scene {
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+
+    .status-pill {
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid rgba(245, 200, 107, 0.4);
+      padding: 8px 18px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      transition: all 0.35s ease;
+    }
+
+    .viewport-stage {
+      width: 100%;
+      max-width: 680px;
+      aspect-ratio: 16 / 10;
+      border-radius: 22px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      background: linear-gradient(180deg, #070d1f 0%, #102042 52%, #1d1b2f 75%, #0c1018 100%);
+    }
+
+    #transform-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Clases de animación para las fases de la escena 4 */
+    .svg-part {
+      transition: transform 1.4s cubic-bezier(0.34, 1.25, 0.5, 1), opacity 0.9s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    /* Líneas de velocidad / pista */
+    .road-lines {
+      stroke-dasharray: 28 32;
+      animation: roadFast 0.45s linear infinite;
+      transition: opacity 0.8s ease;
+    }
+
+    @keyframes roadFast {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 60; }
+    }
+
+    /* Nubes parallax */
+    .cloud-layer {
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .phase-takeoff .cloud-layer {
+      opacity: 0.9;
+    }
+
+    .cloud-move-1 { animation: cloudDrift 4.2s linear infinite; }
+    .cloud-move-2 { animation: cloudDrift 2.8s linear infinite; }
+
+    @keyframes cloudDrift {
+      from { transform: translateX(0); }
+      to { transform: translateX(-260px); }
+    }
+
+    /* Luces de pista de aterrizaje */
+    .runway-lights {
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .phase-morph .runway-lights,
+    .phase-takeoff .runway-lights {
+      opacity: 1;
+    }
+
+    /* Vehículo contenedor */
+    #vehicle {
+      transform: translateX(-420px) translateY(0px) rotate(0deg);
+      transition: transform 1.15s cubic-bezier(0.18, 0.9, 0.3, 1);
+    }
+
+    .phase-race #vehicle {
+      transform: translateX(0px) translateY(0px) rotate(0deg);
+    }
+
+    .phase-morph #vehicle {
+      transform: translateX(0px) translateY(-18px) rotate(0deg);
+      transition: transform 1.3s cubic-bezier(0.34, 1.2, 0.5, 1);
+    }
+
+    .phase-takeoff #vehicle {
+      transform: translateX(70px) translateY(-108px) rotate(-18deg) scale(0.92);
+      transition: transform 1.9s cubic-bezier(0.45, 0, 0.25, 1);
+    }
+
+    /* Ruedas girando -> retrayéndose */
+    .wheel-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinWheel 0.28s linear infinite;
+    }
+
+    @keyframes spinWheel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .phase-morph .wheels-group,
+    .phase-takeoff .wheels-group {
+      transform: translateY(-22px) scaleY(0.1);
+      opacity: 0;
+    }
+
+    /* Chispas de F1 */
+    .f1-sparks {
+      opacity: 1;
+      transition: opacity 0.4s ease;
+      animation: flicker 0.14s infinite alternate;
+    }
+    .phase-morph .f1-sparks,
+    .phase-takeoff .f1-sparks {
+      opacity: 0;
+    }
+
+    /* Alas de avión (nacen desde los pontones/chasis) */
+    .jet-wings {
+      opacity: 0;
+      transform: scale(0.25, 0.4) translateY(10px);
+    }
+    .phase-morph .jet-wings,
+    .phase-takeoff .jet-wings {
+      opacity: 1;
+      transform: scale(1, 1) translateY(0px);
+    }
+
+    /* Turbinas */
+    .jet-engines {
+      opacity: 0;
+      transform: scale(0.2) translateY(-12px);
+    }
+    .phase-morph .jet-engines,
+    .phase-takeoff .jet-engines {
+      opacity: 1;
+      transform: scale(1) translateY(0px);
+    }
+
+    /* Llamas de turbina */
+    .jet-flame {
+      opacity: 0;
+      transform-origin: right center;
+      transform: scaleX(0.2);
+      transition: opacity 0.5s ease, transform 0.6s ease;
+    }
+    .phase-morph .jet-flame {
+      opacity: 0.75;
+      transform: scaleX(0.9);
+      animation: flamePulse 0.16s infinite alternate;
+    }
+    .phase-takeoff .jet-flame {
+      opacity: 1;
+      transform: scaleX(1.65);
+      animation: flamePulse 0.12s infinite alternate;
+    }
+
+    @keyframes flamePulse {
+      from { opacity: 0.75; filter: brightness(1); }
+      to { opacity: 1; filter: brightness(1.35); }
+    }
+
+    /* Ventanas de avión */
+    .jet-windows {
+      opacity: 0;
+      transition: opacity 0.8s ease 0.5s;
+    }
+    .phase-morph .jet-windows,
+    .phase-takeoff .jet-windows {
+      opacity: 1;
+    }
+
+    /* Cola vertical Brasil */
+    .f1-rear-wing {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+    .phase-morph .f1-rear-wing,
+    .phase-takeoff .f1-rear-wing {
+      opacity: 0;
+      transform: translate(-8px, -16px) scale(0.7);
+    }
+
+    .jet-tail {
+      opacity: 0;
+      transform: translate(8px, 18px) scaleY(0.2);
+    }
+    .phase-morph .jet-tail,
+    .phase-takeoff .jet-tail {
+      opacity: 1;
+      transform: translate(0, 0) scaleY(1);
+    }
+
+    /* Halo/Cabina F1 se vuelve parabrisas de avión */
+    .f1-driver {
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+    .phase-morph .f1-driver,
+    .phase-takeoff .f1-driver {
+      opacity: 0;
+    }
+
+    .jet-cockpit {
+      opacity: 0;
+      transition: opacity 0.8s ease 0.35s;
+    }
+    .phase-morph .jet-cockpit,
+    .phase-takeoff .jet-cockpit {
+      opacity: 1;
+    }
+
+    /* Estela tricolor de Brasil en despegue */
+    .brazil-trail {
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .phase-takeoff .brazil-trail {
+      opacity: 0.9;
+    }
+
+    @keyframes flicker {
+      from { opacity: 0.5; }
+      to { opacity: 1; }
+    }
+
+    /* Botón repetir animación */
+    .replay-btn {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e2e8f0;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.2s;
+    }
+    .replay-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .replay-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ================= ESCENA 5: BOARDING PASS ================= */
+    .boarding-card {
+      width: 100%;
+      max-width: 410px;
+      background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+      color: #0f172a;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(0, 156, 59, 0.28);
+      text-align: left;
+      position: relative;
+      border: 2px solid var(--gold);
+    }
+
+    .bp-header {
+      background: linear-gradient(90deg, var(--br-blue) 0%, #0d3b66 55%, var(--br-green) 100%);
+      color: #fff;
+      padding: 13px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+    }
+
+    .bp-header::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--br-yellow), var(--gold), var(--f1-red));
+    }
+
+    .bp-header-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .bp-body {
+      padding: 18px 20px 14px;
+    }
+
+    .bp-route {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .airport-code {
+      font-family: var(--font-display);
+      font-size: 2.7rem;
+      line-height: 0.95;
+      color: #0f172a;
+    }
+
+    .airport-city {
+      font-size: 0.74rem;
+      color: #475569;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .route-line {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      position: relative;
+    }
+
+    .route-dash {
+      width: 100%;
+      border-top: 2px dashed #94a3b8;
+    }
+
+    .route-plane {
+      position: absolute;
+      background: #f1f5f9;
+      padding: 0 6px;
+      color: var(--f1-red);
+      font-size: 1.25rem;
+    }
+
+    .bp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #cbd5e1;
+    }
+
+    .bp-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+
+    .bp-val {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 1px;
+    }
+
+    .bp-status {
+      margin-top: 14px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.06em;
+    }
+
+    .bp-barcode {
+      background: #f8fafc;
+      border-top: 2px dashed #cbd5e1;
+      padding: 12px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .barcode-bars {
+      width: 100%;
+      height: 30px;
+      background: repeating-linear-gradient(
+        90deg,
+        #0f172a 0px, #0f172a 2px,
+        transparent 2px, transparent 5px,
+        #0f172a 5px, #0f172a 8px,
+        transparent 8px, transparent 10px,
+        #0f172a 10px, #0f172a 11px,
+        transparent 11px, transparent 14px
+      );
+      opacity: 0.85;
+    }
+
+    .final-message {
+      margin-top: 18px;
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 8.5vw, 3rem);
+      letter-spacing: 0.03em;
+      line-height: 1.05;
+      color: #fff;
+      text-shadow: 0 0 24px rgba(245, 200, 107, 0.5);
+    }
+
+    .final-hearts {
+      font-size: 1.25rem;
+      margin-top: 4px;
+      animation: pulseHearts 1.6s infinite ease-in-out;
+    }
+
+    @keyframes pulseHearts {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    .final-actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, filter 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .action-btn:active { transform: scale(0.95); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fde08d 0%, var(--gold-deep) 100%);
+      color: #1e1b18;
+      box-shadow: 0 6px 18px rgba(212, 155, 53, 0.4);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* Ajustes para pantallas bajas */
+    @media (max-height: 670px) {
+      .gift-wrap { width: 130px; height: 130px; margin-bottom: 14px; }
+      .scene { padding: 66px 16px 32px; }
+      .bp-body { padding: 14px 16px 10px; }
+      .final-message { margin-top: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Luces navideñas superiores -->
+  <div class="fairy-lights" aria-hidden="true">
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div>
+  </div>
+
+  <!-- Canvas de nieve y confeti -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Barra superior: Semáforo de progreso + Botón de sonido -->
+  <div class="top-bar">
+    <div class="f1-progress" id="progress-dots" aria-label="Progreso">
+      <div class="light-dot active"></div>
+      <div class="light-dot"></div>
+      <div class="light-dot"></div>
+      <div class="light-dot"></div>
+      <div class="light-dot"></div>
+    </div>
+    <button class="sound-btn" id="sound-toggle" aria-label="Activar o desactivar sonido" title="Sonido">
+      <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg id="icon-sound-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Escenario interactivo (toca para avanzar) -->
+  <main class="stage" id="stage">
+
+    <!-- ESCENA 1: Portada Navideña -->
+    <section class="scene active" data-scene="0">
+      <div class="eyebrow">Navidad 2026</div>
+      <!-- Regalo SVG estilizado -->
+      <svg class="gift-wrap" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="boxRed" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff2e26"/>
+            <stop offset="100%" stop-color="#9e0400"/>
+          </linearGradient>
+          <linearGradient id="goldRibbon" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff0b3"/>
+            <stop offset="50%" stop-color="#f5c86b"/>
+            <stop offset="100%" stop-color="#c48a28"/>
+          </linearGradient>
+        </defs>
+        <!-- Sombra -->
+        <ellipse cx="90" cy="158" rx="60" ry="11" fill="rgba(0,0,0,0.45)"/>
+        <!-- Cuerpo caja -->
+        <rect x="34" y="72" width="112" height="82" rx="12" fill="url(#boxRed)" stroke="#ff7a75" stroke-width="1.5"/>
+        <!-- Cinta vertical -->
+        <rect x="80" y="72" width="20" height="82" fill="url(#goldRibbon)"/>
+        <!-- Tapa -->
+        <rect x="26" y="54" width="128" height="26" rx="8" fill="#c70500" stroke="#f5c86b" stroke-width="1.5"/>
+        <rect x="80" y="54" width="20" height="26" fill="url(#goldRibbon)"/>
+        <!-- Moño -->
+        <path d="M90 54 C62 18, 34 32, 46 50 C54 60, 76 56, 90 54 Z" fill="url(#goldRibbon)"/>
+        <path d="M90 54 C118 18, 146 32, 134 50 C126 60, 104 56, 90 54 Z" fill="url(#goldRibbon)"/>
+        <circle cx="90" cy="52" r="9" fill="#ffe6a3" stroke="#b37b1d" stroke-width="1.5"/>
+        <!-- Destellos -->
+        <path d="M148 32 L152 40 L160 44 L152 48 L148 56 L144 48 L136 44 L144 40 Z" fill="#fff0b3"/>
+        <path d="M30 28 L33 34 L39 37 L33 40 L30 46 L27 40 L21 37 L27 34 Z" fill="#f5c86b"/>
+      </svg>
+      <h1 class="title-xl">¡Feliz Navidad,<br><span class="title-gold" data-cfg="destinatario">Carlanga</span>!</h1>
+      <p class="subtitle">Tenemos un regalo muy especial para ti...</p>
+      <div class="tap-hint">Toca para abrir tu sorpresa ✨</div>
+    </section>
+
+    <!-- ESCENA 2: El Recuerdo (Entrada a la F1) -->
+    <section class="scene" data-scene="1">
+      <div class="eyebrow">Primero, recordemos...</div>
+      <div class="ticket-stage">
+        <div class="f1-ticket">
+          <div class="checkered-strip"></div>
+          <div class="ticket-body">
+            <div class="ticket-top">
+              <span class="f1-badge">FORMULA 1</span>
+              <span class="stamp-owned">YA ES TUYA ✓</span>
+            </div>
+            <div class="ticket-event" data-cfg="evento">GP DE SÃO PAULO</div>
+            <div class="ticket-sub">Autódromo de Interlagos · Brasil</div>
+            <div class="ticket-meta">
+              <div>
+                <div class="meta-label">Sector</div>
+                <div class="meta-value" data-cfg="sector">Entrada G</div>
+              </div>
+              <div>
+                <div class="meta-label">Fecha</div>
+                <div class="meta-value" data-cfg="fecha">Noviembre 2027</div>
+              </div>
+            </div>
+          </div>
+          <div class="checkered-strip"></div>
+        </div>
+      </div>
+      <p class="subtitle" style="color:#fff; font-weight:600; font-size:1.12rem;">
+        Ya tienes tu entrada a la Fórmula 1 en São Paulo (<span data-cfg="sector">Entrada G</span>)...
+      </p>
+      <p class="subtitle" style="margin-top:8px; font-size:0.95rem;">
+        Un sueño de cumpleaños cada vez más cerca.
+      </p>
+      <div class="tap-hint">Toca para avanzar →</div>
+    </section>
+
+    <!-- ESCENA 3: El Suspenso -->
+    <section class="scene" data-scene="2">
+      <div class="ticket-stage pushed-back" aria-hidden="true">
+        <div class="f1-ticket">
+          <div class="checkered-strip"></div>
+          <div class="ticket-body">
+            <div class="ticket-top">
+              <span class="f1-badge">FORMULA 1</span>
+              <span class="stamp-owned">YA ES TUYA ✓</span>
+            </div>
+            <div class="ticket-event" data-cfg="evento">GP DE SÃO PAULO</div>
+            <div class="ticket-sub">Interlagos · Brasil</div>
+          </div>
+        </div>
+      </div>
+      <div class="suspense-copy">
+        <h2 class="suspense-big">...pero solo faltan <span class="title-gold">los pasajes</span></h2>
+        <p class="subtitle" style="margin:0 auto;">
+          Porque a Brasil hay que llegar como corresponde — en pista rápida y por los aires.
+        </p>
+      </div>
+      <div class="tap-hint">Toca para despegar →</div>
+    </section>
+
+    <!-- ESCENA 4: La Gran Transformación (F1 -> Avión) -->
+    <section class="scene transform-scene" data-scene="3">
+      <div class="status-pill" id="transform-status">Calentando motores...</div>
+
+      <div class="viewport-stage" id="anim-stage">
+        <svg id="transform-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#040814"/>
+              <stop offset="55%" stop-color="#112244"/>
+              <stop offset="80%" stop-color="#2a243d"/>
+              <stop offset="100%" stop-color="#0d111a"/>
+            </linearGradient>
+            <radialGradient id="horizonGlow" cx="72%" cy="66%" r="48%">
+              <stop offset="0%" stop-color="#ffdf7e" stop-opacity="0.45"/>
+              <stop offset="50%" stop-color="#009c3b" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#040814" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="f1BodyGrad" x1="0" y1="0" x2="1" y2="0.4">
+              <stop offset="0%" stop-color="#9e0400"/>
+              <stop offset="45%" stop-color="#e10600"/>
+              <stop offset="100%" stop-color="#ff3b30"/>
+            </linearGradient>
+            <linearGradient id="wingGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e2e8f0"/>
+              <stop offset="65%" stop-color="#94a3b8"/>
+              <stop offset="100%" stop-color="#475569"/>
+            </linearGradient>
+            <linearGradient id="flameGrad" x1="0" y1="0.5" x2="1" y2="0.5">
+              <stop offset="0%" stop-color="#ffdf00" stop-opacity="0"/>
+              <stop offset="35%" stop-color="#f59e0b"/>
+              <stop offset="75%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#ffffff"/>
+            </linearGradient>
+            <linearGradient id="brazilTrailGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#009c3b" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#009c3b" stop-opacity="0.9"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Cielo y horizonte cálido -->
+          <rect width="640" height="400" fill="url(#skyGrad)"/>
+          <rect width="640" height="400" fill="url(#horizonGlow)"/>
+
+          <!-- Estrellas -->
+          <g fill="#fff" opacity="0.75">
+            <circle cx="70" cy="48" r="1.4"/><circle cx="145" cy="92" r="1.1"/>
+            <circle cx="240" cy="36" r="1.7"/><circle cx="330" cy="70" r="1.2"/>
+            <circle cx="430" cy="40" r="1.5"/><circle cx="520" cy="84" r="1.8"/>
+            <circle cx="590" cy="45" r="1.2"/><circle cx="95" cy="140" r="1.1"/>
+            <circle cx="485" cy="135" r="1.3"/>
+          </g>
+
+          <!-- Nubes parallax (aparecen en despegue) -->
+          <g class="cloud-layer">
+            <g class="cloud-move-1" fill="rgba(255,255,255,0.16)">
+              <ellipse cx="520" cy="150" rx="58" ry="18"/>
+              <ellipse cx="560" cy="142" rx="34" ry="16"/>
+              <ellipse cx="220" cy="110" rx="48" ry="14"/>
+              <ellipse cx="780" cy="150" rx="58" ry="18"/>
+            </g>
+            <g class="cloud-move-2" fill="rgba(255,255,255,0.22)">
+              <ellipse cx="380" cy="215" rx="64" ry="16"/>
+              <ellipse cx="640" cy="185" rx="54" ry="15"/>
+              <ellipse cx="140" cy="235" rx="45" ry="12"/>
+            </g>
+          </g>
+
+          <!-- Pista de asfalto -->
+          <rect x="0" y="294" width="640" height="106" fill="#0d1320"/>
+          <line x1="0" y1="294" x2="640" y2="294" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+          <!-- Líneas de velocidad en pista -->
+          <line class="road-lines" x1="0" y1="318" x2="640" y2="318" stroke="rgba(245,200,107,0.55)" stroke-width="4"/>
+          <line class="road-lines" x1="0" y1="352" x2="640" y2="352" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+
+          <!-- Luces de pista de aterrizaje -->
+          <g class="runway-lights">
+            <circle cx="48" cy="296" r="4" fill="#ffe066"/>
+            <circle cx="128" cy="296" r="4" fill="#ffe066"/>
+            <circle cx="208" cy="296" r="4" fill="#ffe066"/>
+            <circle cx="288" cy="296" r="4" fill="#ffe066"/>
+            <circle cx="368" cy="296" r="4" fill="#ffe066"/>
+            <circle cx="448" cy="296" r="4" fill="#ffe066"/>
+            <circle cx="528" cy="296" r="4" fill="#22c55e"/>
+            <circle cx="608" cy="296" r="4" fill="#22c55e"/>
+          </g>
+
+          <!-- VEHÍCULO TRANSFORMABLE (F1 -> F1-JET) -->
+          <g id="vehicle" transform-origin="320 260">
+
+            <!-- Estela tricolor de Brasil (visible al despegar) -->
+            <g class="brazil-trail">
+              <path d="M22 256 L220 256" stroke="url(#brazilTrailGrad)" stroke-width="6" stroke-linecap="round"/>
+              <path d="M40 264 L220 264" stroke="#ffdf00" stroke-opacity="0.7" stroke-width="4" stroke-linecap="round"/>
+              <path d="M58 271 L220 271" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="3" stroke-linecap="round"/>
+            </g>
+
+            <!-- Ala trasera de avión (superior, oculta detrás del cuerpo) -->
+            <g class="svg-part jet-wings">
+              <path d="M292 246 L232 192 L262 192 L352 246 Z" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1"/>
+              <!-- Luz navegación roja (ala izquierda/superior) -->
+              <circle cx="242" cy="194" r="3.5" fill="#ef4444"/>
+            </g>
+
+            <!-- Cola vertical tricolor Brasil (emerge en transformación) -->
+            <g class="svg-part jet-tail">
+              <path d="M214 244 L196 184 L232 184 L264 244 Z" fill="url(#f1BodyGrad)" stroke="#ff6b6b" stroke-width="1"/>
+              <!-- Franja verde/amarilla/azul de Brasil -->
+              <path d="M206 196 L236 196 L242 208 L210 208 Z" fill="#009c3b"/>
+              <path d="M211 210 L243 210 L248 220 L214 220 Z" fill="#ffdf00"/>
+              <path d="M215 222 L249 222 L253 230 L218 230 Z" fill="#002776"/>
+            </g>
+
+            <!-- Alerón trasero de F1 (se repliega al transformarse) -->
+            <g class="svg-part f1-rear-wing">
+              <rect x="200" y="218" width="22" height="32" rx="3" fill="#b91c1c"/>
+              <rect x="194" y="214" width="32" height="7" rx="2" fill="#e10600"/>
+              <circle cx="198" cy="242" r="3.5" fill="#ff2e26"/> <!-- Luz trasera F1 -->
+            </g>
+
+            <!-- Chispas de escape F1 -->
+            <g class="f1-sparks">
+              <line x1="168" y1="274" x2="205" y2="270" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="150" y1="279" x2="195" y2="276" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
+              <line x1="178" y1="266" x2="202" y2="265" stroke="#fff3c4" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
+
+            <!-- Fuselaje principal (compartido y aerodinámico) -->
+            <path d="M212 246
+                     L295 232
+                     Q365 232 418 250
+                     Q444 259 452 266
+                     Q440 274 398 274
+                     L226 274
+                     Q212 274 210 260 Z"
+                  fill="url(#f1BodyGrad)" stroke="#ff7a75" stroke-width="1.2"/>
+
+            <!-- Franja blanca / dorada aerodinámica -->
+            <path d="M220 262 L434 262 L422 267 L220 267 Z" fill="rgba(255,255,255,0.85)"/>
+
+            <!-- Piloto F1 / Halo -->
+            <g class="f1-driver">
+              <circle cx="318" cy="231" r="9" fill="#ffdf00"/>
+              <path d="M312 229 L326 229 L324 234 L312 234 Z" fill="#0f172a"/>
+              <path d="M300 236 Q326 222 346 238" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+            </g>
+
+            <!-- Cabina de cristal avión (reemplaza al piloto) -->
+            <path class="jet-cockpit" d="M388 242 Q418 244 432 256 L396 256 Z" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="1"/>
+
+            <!-- Ventanas iluminadas del avión -->
+            <g class="jet-windows" fill="#fef08a">
+              <rect x="268" y="248" width="9" height="6" rx="2"/>
+              <rect x="284" y="248" width="9" height="6" rx="2"/>
+              <rect x="300" y="248" width="9" height="6" rx="2"/>
+              <rect x="316" y="248" width="9" height="6" rx="2"/>
+              <rect x="332" y="248" width="9" height="6" rx="2"/>
+              <rect x="348" y="248" width="9" height="6" rx="2"/>
+              <rect x="364" y="248" width="9" height="6" rx="2"/>
+            </g>
+
+            <!-- Ala delantera/principal de avión (inferior) -->
+            <g class="svg-part jet-wings">
+              <path d="M316 266 L246 312 L278 312 L378 266 Z" fill="url(#wingGrad)" stroke="#f8fafc" stroke-width="1.2"/>
+              <!-- Luz navegación verde (ala derecha/inferior) -->
+              <circle cx="256" cy="310" r="3.8" fill="#22c55e"/>
+            </g>
+
+            <!-- Turbinas y fuego propulsor -->
+            <g class="svg-part jet-engines">
+              <!-- Llama trasera -->
+              <path class="jet-flame" d="M192 276 L274 268 L274 284 Z" fill="url(#flameGrad)"/>
+              <!-- Góndola de turbina -->
+              <rect x="272" y="266" width="54" height="20" rx="10" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+              <rect x="272" y="271" width="12" height="10" rx="4" fill="#1e293b"/>
+              <rect x="318" y="268" width="8" height="16" rx="3" fill="#e10600"/>
+            </g>
+
+            <!-- Ruedas F1 (se retraen en transformación) -->
+            <g class="svg-part wheels-group">
+              <!-- Rueda trasera -->
+              <g class="wheel-spin">
+                <circle cx="248" cy="274" r="20" fill="#111827" stroke="#334155" stroke-width="3"/>
+                <circle cx="248" cy="274" r="10" fill="#e10600"/>
+                <line x1="238" y1="274" x2="258" y2="274" stroke="#fff" stroke-width="2"/>
+                <line x1="248" y1="264" x2="248" y2="284" stroke="#fff" stroke-width="2"/>
+              </g>
+              <!-- Rueda delantera -->
+              <g class="wheel-spin">
+                <circle cx="394" cy="274" r="19" fill="#111827" stroke="#334155" stroke-width="3"/>
+                <circle cx="394" cy="274" r="9.5" fill="#e10600"/>
+                <line x1="384.5" y1="274" x2="403.5" y2="274" stroke="#fff" stroke-width="2"/>
+                <line x1="394" y1="264.5" x2="394" y2="283.5" stroke="#fff" stroke-width="2"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <button class="replay-btn" id="replay-transform" type="button">
+        ↻ Repetir animación
+      </button>
+
+      <div class="tap-hint hidden-hint" id="scene4-hint">Toca para ver tu regalo →</div>
+    </section>
+
+    <!-- ESCENA 5: Boarding Pass Final + Mensaje -->
+    <section class="scene" data-scene="4">
+      <div class="boarding-card">
+        <div class="bp-header">
+          <span class="bp-header-title">Pase de Embarque · Navidad 2026</span>
+          <span style="font-size:1.1rem;" aria-hidden="true">🇧🇷</span>
+        </div>
+        <div class="bp-body">
+          <div class="bp-route">
+            <div>
+              <div class="airport-code" data-cfg="origenCodigo">SCL</div>
+              <div class="airport-city" data-cfg="origenCiudad">Chile</div>
+            </div>
+            <div class="route-line">
+              <div class="route-dash"></div>
+              <span class="route-plane" aria-hidden="true">✈</span>
+            </div>
+            <div style="text-align:right;">
+              <div class="airport-code" data-cfg="destinoCodigo">GRU</div>
+              <div class="airport-city" data-cfg="destinoCiudad">São Paulo, Brasil</div>
+            </div>
+          </div>
+
+          <div class="bp-grid">
+            <div>
+              <div class="bp-label">Pasajero</div>
+              <div class="bp-val" data-cfg="destinatario">Carlanga</div>
+            </div>
+            <div>
+              <div class="bp-label">Fecha</div>
+              <div class="bp-val" data-cfg="fecha">Noviembre 2027</div>
+            </div>
+            <div style="grid-column: span 2;">
+              <div class="bp-label">Motivo del viaje</div>
+              <div class="bp-val"><span data-cfg="evento">GP de São Paulo · F1</span> · <span data-cfg="sector">Entrada G</span></div>
+            </div>
+          </div>
+
+          <div class="bp-status">¡PASAJES INCLUIDOS! ✓</div>
+        </div>
+        <div class="bp-barcode">
+          <div class="barcode-bars"></div>
+          <div style="font-size:0.68rem; color:#64748b; letter-spacing:0.2em; font-weight:700;">SCL · GRU · F1 · 2027</div>
+        </div>
+      </div>
+
+      <h2 class="final-message" data-cfg="mensajeFinal">¡Feliz Navidad, te amamos!</h2>
+      <div class="final-hearts" aria-hidden="true">❤️ ✨ 🎄</div>
+
+      <div class="final-actions">
+        <button class="action-btn btn-gold" id="btn-confetti" type="button">🎉 Lanzar confeti</button>
+        <button class="action-btn btn-ghost" id="btn-restart" type="button">↺ Ver de nuevo</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * ============================================================
+     * CONFIGURACIÓN PRINCIPAL DEL REGALO (Edita aquí si necesitas)
+     * ============================================================
+     */
+    const GIFT_CONFIG = {
+      destinatario: "Carlanga",
+      sector: "Entrada G",
+      evento: "GP de São Paulo · F1",
+      fecha: "Noviembre 2027",
+      origen: "SCL · Chile",
+      origenCodigo: "SCL",
+      origenCiudad: "Chile",
+      destino: "GRU · Brasil",
+      destinoCodigo: "GRU",
+      destinoCiudad: "São Paulo, Brasil",
+      mensajeFinal: "¡Feliz Navidad, te amamos!"
+    };
+
+    // Inyectar datos desde GIFT_CONFIG en el DOM
+    document.querySelectorAll("[data-cfg]").forEach((el) => {
+      const key = el.getAttribute("data-cfg");
+      if (GIFT_CONFIG[key]) {
+        el.textContent = GIFT_CONFIG[key];
+      }
+    });
+
+    /**
+     * ============================================================
+     * SINTETIZADOR DE SONIDO (Web Audio API - sin archivos externos)
+     * ============================================================
+     */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playChime() {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.0001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.08 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.7);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.75);
+      });
+    }
+
+    function playF1ToJetSweep() {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      // Barrido estilo motor F1 -> turbina de avión
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(95, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 1.4);
+      osc.frequency.exponentialRampToValueAtTime(720, now + 3.6);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 5.0);
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(420, now);
+      filter.frequency.exponentialRampToValueAtTime(2200, now + 3.2);
+      filter.frequency.exponentialRampToValueAtTime(600, now + 5.0);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.6);
+      gain.gain.exponentialRampToValueAtTime(0.07, now + 3.0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 5.0);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 5.1);
+    }
+
+    function playCelebrationChord() {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const chord = [523.25, 659.25, 783.99, 987.77, 1046.5];
+      chord.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + i * 0.05);
+        gain.gain.setValueAtTime(0.0001, now + i * 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.07, now + i * 0.05 + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + 1.5);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.05);
+        osc.stop(now + i * 0.05 + 1.6);
+      });
+    }
+
+    // Toggle botón de sonido
+    const soundToggle = document.getElementById("sound-toggle");
+    const iconOn = document.getElementById("icon-sound-on");
+    const iconOff = document.getElementById("icon-sound-off");
+
+    soundToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ensureAudio();
+      soundEnabled = !soundEnabled;
+      iconOn.style.display = soundEnabled ? "block" : "none";
+      iconOff.style.display = soundEnabled ? "none" : "block";
+    });
+
+    /**
+     * ============================================================
+     * NIEVE SUTIL Y CONFETI FESTIVO (Canvas)
+     * ============================================================
+     */
+    const canvas = document.getElementById("fx-canvas");
+    const ctx = canvas.getContext("2d");
+    let width = 0;
+    let height = 0;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    const snowflakes = Array.from({ length: 48 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 2.2 + 0.8,
+      speedY: Math.random() * 0.65 + 0.25,
+      drift: Math.random() * 0.4 - 0.2,
+      gold: Math.random() > 0.72
+    }));
+
+    const confetti = [];
+    const confettiColors = ["#e10600", "#f5c86b", "#009c3b", "#ffdf00", "#38bdf8", "#ffffff"];
+
+    function burstConfetti(count = 130) {
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: width * 0.5 + (Math.random() - 0.5) * width * 0.5,
+          y: height * 0.25 + (Math.random() - 0.5) * 40,
+          vx: (Math.random() - 0.5) * 10,
+          vy: Math.random() * -8 - 2,
+          size: Math.random() * 7 + 4,
+          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          life: 1
+        });
+      }
+    }
+
+    function renderFX() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Nieve
+      for (const s of snowflakes) {
+        s.y += s.speedY;
+        s.x += s.drift;
+        if (s.y > height + 6) {
+          s.y = -6;
+          s.x = Math.random() * width;
+        }
+        if (s.x > width + 6) s.x = -6;
+        if (s.x < -6) s.x = width + 6;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.gold ? "rgba(245, 200, 107, 0.7)" : "rgba(255, 255, 255, 0.55)";
+        ctx.fill();
+      }
+
+      // Confeti
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.22; // gravedad
+        c.vx *= 0.99;
+        c.rot += c.vRot;
+        c.life -= 0.0045;
+
+        if (c.y > height + 20 || c.life <= 0) {
+          confetti.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        ctx.globalAlpha = Math.max(c.life, 0);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.size / 2, -c.size / 3, c.size, c.size * 0.65);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(renderFX);
+    }
+    requestAnimationFrame(renderFX);
+
+    /**
+     * ============================================================
+     * CONTROL DE ESCENAS (5 escenas)
+     * ============================================================
+     */
+    const scenes = Array.from(document.querySelectorAll(".scene"));
+    const dots = Array.from(document.querySelectorAll(".light-dot"));
+    const animStage = document.getElementById("anim-stage");
+    const transformStatus = document.getElementById("transform-status");
+    const replayBtn = document.getElementById("replay-transform");
+    const scene4Hint = document.getElementById("scene4-hint");
+
+    let currentScene = 0;
+    let transformTimers = [];
+    let scene4Ready = false;
+
+    function clearTransformTimers() {
+      transformTimers.forEach((t) => clearTimeout(t));
+      transformTimers = [];
+    }
+
+    function runTransformSequence() {
+      clearTransformTimers();
+      scene4Ready = false;
+      replayBtn.classList.remove("visible");
+      scene4Hint.classList.add("hidden-hint");
+
+      animStage.classList.remove("phase-race", "phase-morph", "phase-takeoff");
+      transformStatus.textContent = "Calentando motores...";
+
+      // Forzar reflow para reiniciar animaciones limpiamente
+      void animStage.offsetWidth;
+
+      playF1ToJetSweep();
+
+      // Fase 1: F1 acelera en pista (0 - 1.5s)
+      transformTimers.push(setTimeout(() => {
+        animStage.classList.add("phase-race");
+      }, 60));
+
+      // Fase 2: Transformación F1 -> Avión (1.5s - 3.6s)
+      transformTimers.push(setTimeout(() => {
+        animStage.classList.add("phase-morph");
+        transformStatus.textContent = "Preparando el despegue...";
+      }, 1500));
+
+      // Fase 3: Despegue hacia Brasil (3.6s - 5.2s)
+      transformTimers.push(setTimeout(() => {
+        animStage.classList.add("phase-takeoff");
+        transformStatus.textContent = "¡Rumbo a Brasil! 🇧🇷";
+      }, 3600));
+
+      // Fin de la secuencia
+      transformTimers.push(setTimeout(() => {
+        scene4Ready = true;
+        replayBtn.classList.add("visible");
+        scene4Hint.classList.remove("hidden-hint");
+      }, 5100));
+    }
+
+    function goToScene(index) {
+      if (index < 0 || index >= scenes.length) return;
+
+      scenes.forEach((sc, i) => {
+        sc.classList.remove("active", "exit-up");
+        if (i < index) sc.classList.add("exit-up");
+      });
+      scenes[index].classList.add("active");
+
+      dots.forEach((d, i) => {
+        d.classList.remove("active", "done", "br-final");
+        if (i < index) d.classList.add("done");
+        if (i === index) d.classList.add(index === 4 ? "br-final" : "active");
+      });
+
+      currentScene = index;
+
+      if (index === 1 || index === 2) {
+        playChime();
+      } else if (index === 3) {
+        runTransformSequence();
+      } else if (index === 4) {
+        clearTransformTimers();
+        playCelebrationChord();
+        burstConfetti(160);
+      }
+    }
+
+    // Avanzar tocando cualquier parte del escenario
+    document.getElementById("stage").addEventListener("click", (e) => {
+      // No avanzar si el toque fue en un botón de control
+      if (e.target.closest("button")) return;
+
+      ensureAudio();
+
+      if (currentScene === 3 && !scene4Ready) {
+        return; // Esperar a que termine la transformación estrella
+      }
+
+      if (currentScene < 4) {
+        goToScene(currentScene + 1);
+      }
+    });
+
+    // Botón repetir animación en escena 4
+    replayBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ensureAudio();
+      runTransformSequence();
+    });
+
+    // Botones finales en escena 5
+    document.getElementById("btn-confetti").addEventListener("click", (e) => {
+      e.stopPropagation();
+      ensureAudio();
+      playCelebrationChord();
+      burstConfetti(140);
+    });
+
+    document.getElementById("btn-restart").addEventListener("click", (e) => {
+      e.stopPropagation();
+      ensureAudio();
+      goToScene(0);
+    });
+  </script>
+</body>
+</html>
